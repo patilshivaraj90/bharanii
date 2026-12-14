@@ -1,0 +1,10 @@
+node_modules
+.next
+.env
+.env.local
+.data
+*.log
+next-env.d.ts
+.cloud-attachments/
+.freebuff/
+*.tsbuildinfo
