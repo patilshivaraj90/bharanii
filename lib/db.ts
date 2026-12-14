@@ -4,6 +4,7 @@ import { connectDB, hasDatabase } from "./mongodb";
 import { ProductModel } from "./models/Product";
 import { OrderModel } from "./models/Order";
 import { MessageModel } from "./models/Message";
+import { UserModel } from "./models/User";
 import { PRODUCTS } from "./seed-data";
 import type { Message, Order, Product } from "./types";
 
@@ -120,5 +121,71 @@ export async function createMessage(message: Message): Promise<StoredMessage> {
     createdAt: new Date().toISOString(),
   };
   await appendJson("messages.json", entry);
+  return entry;
+}
+
+export type StoredUser = {
+  _id: string;
+  name: string;
+  email: string;
+  passwordHash: string;
+  createdAt?: string;
+};
+
+export async function getUserByEmail(email: string): Promise<StoredUser | null> {
+  const normalized = email.trim().toLowerCase();
+  if (hasDatabase()) {
+    try {
+      await connectDB();
+      const doc = (await UserModel.findOne({ email: normalized }).lean()) as any;
+      if (!doc) return null;
+      return {
+        _id: String(doc._id),
+        name: String(doc.name),
+        email: String(doc.email),
+        passwordHash: String(doc.passwordHash),
+        createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : undefined,
+      };
+    } catch (error) {
+      console.warn("MongoDB user read failed, using local user data:", error);
+    }
+  }
+  const users = await readJson<StoredUser>("users.json");
+  return users.find((user) => user.email === normalized) ?? null;
+}
+
+export async function createUser(input: {
+  name: string;
+  email: string;
+  passwordHash: string;
+}): Promise<StoredUser> {
+  const normalized = input.email.trim().toLowerCase();
+  if (hasDatabase()) {
+    try {
+      await connectDB();
+      const doc = await UserModel.create({
+        name: input.name.trim(),
+        email: normalized,
+        passwordHash: input.passwordHash,
+      });
+      return {
+        _id: String(doc._id),
+        name: String(doc.name),
+        email: String(doc.email),
+        passwordHash: String(doc.passwordHash),
+        createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : undefined,
+      };
+    } catch (error) {
+      console.warn("MongoDB user write failed, using local user data:", error);
+    }
+  }
+  const entry: StoredUser = {
+    _id: `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    name: input.name.trim(),
+    email: normalized,
+    passwordHash: input.passwordHash,
+    createdAt: new Date().toISOString(),
+  };
+  await appendJson("users.json", entry);
   return entry;
 }
