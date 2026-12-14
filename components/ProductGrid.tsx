@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CATEGORIES, CATEGORY_LABELS } from "@/lib/seed-data";
 import type { Product } from "@/lib/types";
 import ProductCard from "./ProductCard";
@@ -13,6 +13,14 @@ export default function ProductGrid({
   initialCategory?: string;
 }) {
   const [category, setCategory] = useState<string>(initialCategory);
+
+  // Read the filter from the address bar, e.g. /products?category=spices.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("category");
+    if (wanted && (CATEGORIES as readonly string[]).includes(wanted)) {
+      setCategory(wanted);
+    }
+  }, []);
   const filtered =
     category === "all"
       ? products

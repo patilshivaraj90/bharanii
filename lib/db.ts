@@ -52,7 +52,25 @@ function toProduct(doc: Record<string, unknown>): Product {
   };
 }
 
+const PRODUCTS_TTL_MS = 60_000;
+type ProductCache = { at: number; items: Product[] | null };
+const cacheHolder = globalThis as unknown as { __products?: ProductCache };
+const productCache: ProductCache = (cacheHolder.__products ??= {
+  at: 0,
+  items: null,
+});
+
 export async function getProducts(): Promise<Product[]> {
+  if (productCache.items && Date.now() - productCache.at < PRODUCTS_TTL_MS) {
+    return productCache.items;
+  }
+  const items = await loadProducts();
+  productCache.items = items;
+  productCache.at = Date.now();
+  return items;
+}
+
+async function loadProducts(): Promise<Product[]> {
   if (hasDatabase()) {
     try {
       await connectDB();

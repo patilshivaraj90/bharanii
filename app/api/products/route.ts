@@ -23,5 +23,13 @@ export async function GET(request: Request) {
       ? products.filter((p) => p.category === category)
       : products;
 
-  return NextResponse.json({ count: filtered.length, products: filtered });
+  return NextResponse.json(
+    { count: filtered.length, products: filtered },
+    {
+      // Let the edge keep this list for a minute. It rarely changes.
+      headers: {
+        "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+      },
+    }
+  );
 }

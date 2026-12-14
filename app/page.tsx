@@ -5,7 +5,8 @@ import Reveal from "@/components/Reveal";
 import Stats from "@/components/Stats";
 import { getProducts } from "@/lib/db";
 
-export const dynamic = "force-dynamic";
+// Serve a cached page. It is rebuilt in the background every minute.
+export const revalidate = 60;
 
 export default async function HomePage() {
   const products = await getProducts();

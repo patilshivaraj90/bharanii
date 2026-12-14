@@ -16,7 +16,7 @@ export default function Footer() {
         <Link href="/products">Products</Link>
         <Link href="/contact">Contact Us</Link>
       </div>
-      <p>© 2026 Bharanii · Freshly Grounded</p>
+      <p>© 2026 Bharanii · Homemade Goodness</p>
     </footer>
   );
 }

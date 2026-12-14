@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import ProductGrid from "@/components/ProductGrid";
 import { getProducts } from "@/lib/db";
-import { CATEGORIES } from "@/lib/seed-data";
 
-export const dynamic = "force-dynamic";
+// Serve a cached page. It is rebuilt in the background every minute.
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Products",
@@ -11,23 +11,12 @@ export const metadata: Metadata = {
     "Shop freshly ground spices, chutneys, bakery treats and handcrafted chocolates from Bharanii.",
 };
 
-export default async function ProductsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string }>;
-}) {
-  const { category } = await searchParams;
+export default async function ProductsPage() {
   const products = await getProducts();
-  const initialCategory =
-    category && (CATEGORIES as readonly string[]).includes(category)
-      ? category
-      : "all";
 
   return (
-    <>
-      <section>
-        <ProductGrid products={products} initialCategory={initialCategory} />
-      </section>
-    </>
+    <section>
+      <ProductGrid products={products} />
+    </section>
   );
 }

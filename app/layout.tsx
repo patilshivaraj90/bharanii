@@ -26,7 +26,7 @@ const serif = Playfair_Display({
 export const metadata: Metadata = {
   title: {
     default:
-      "Bharanii – Freshly Grounded Spices, Chutneys, Bakery & Chocolates",
+      "Bharanii – Homemade Goodness: Spices, Chutneys, Bakery & Chocolates",
     template: "%s · Bharanii",
   },
   description:
