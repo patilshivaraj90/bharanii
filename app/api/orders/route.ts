@@ -66,12 +66,20 @@ export async function POST(request: Request) {
 
   const total = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
 
-  const order = await createOrder({
-    items,
-    total,
-    name: typeof payload.name === "string" ? payload.name.slice(0, 120) : "",
-    phone: typeof payload.phone === "string" ? payload.phone.slice(0, 40) : "",
-  });
+  try {
+    const order = await createOrder({
+      items,
+      total,
+      name: typeof payload.name === "string" ? payload.name.slice(0, 120) : "",
+      phone: typeof payload.phone === "string" ? payload.phone.slice(0, 40) : "",
+    });
 
-  return NextResponse.json({ order }, { status: 201 });
+    return NextResponse.json({ order }, { status: 201 });
+  } catch (error) {
+    console.error("Order failed:", error);
+    return NextResponse.json(
+      { error: "Could not save the order. Please try again." },
+      { status: 503 }
+    );
+  }
 }

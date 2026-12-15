@@ -36,28 +36,36 @@ export async function POST(request: Request) {
     return fieldError("password", "Password needs at least 8 characters");
   }
 
-  const existing = await getUserByEmail(email);
-  if (existing) {
-    return fieldError("email", "An account with this email already exists");
+  try {
+    const existing = await getUserByEmail(email);
+    if (existing) {
+      return fieldError("email", "An account with this email already exists");
+    }
+
+    const passwordHash = await hashPassword(password);
+    const user = await createUser({ name, email, passwordHash });
+    const token = createSessionToken({
+      id: user._id,
+      name: user.name,
+      email: user.email,
+    });
+
+    const response = NextResponse.json({
+      user: { id: user._id, name: user.name, email: user.email },
+    });
+    response.cookies.set("bharanii_session", token, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7,
+    });
+    return response;
+  } catch (error) {
+    console.error("Register failed:", error);
+    return NextResponse.json(
+      { error: "Could not create the account. Please try again." },
+      { status: 503 }
+    );
   }
-
-  const passwordHash = await hashPassword(password);
-  const user = await createUser({ name, email, passwordHash });
-  const token = createSessionToken({
-    id: user._id,
-    name: user.name,
-    email: user.email,
-  });
-
-  const response = NextResponse.json({
-    user: { id: user._id, name: user.name, email: user.email },
-  });
-  response.cookies.set("bharanii_session", token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 7,
-  });
-  return response;
 }

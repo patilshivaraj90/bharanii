@@ -13,21 +13,40 @@ const DATA_DIR = path.join(process.cwd(), ".data");
 type StoredOrder = Order & { _id: string };
 type StoredMessage = Message & { _id: string };
 
+// On Vercel the project folder is read-only. Keep entries in memory then,
+// so auth and forms still work while MongoDB is not reachable.
+const memHolder = globalThis as unknown as {
+  __bharaniiMem?: Record<string, unknown[]>;
+};
+const mem: Record<string, unknown[]> = (memHolder.__bharaniiMem ??= {});
+
+function memList(file: string): unknown[] {
+  return (mem[file] ??= []);
+}
+
 async function readJson<T>(file: string): Promise<T[]> {
+  let disk: T[] = [];
   try {
     const raw = await fs.readFile(path.join(DATA_DIR, file), "utf8");
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (Array.isArray(parsed)) disk = parsed;
   } catch {
-    return [];
+    // No file yet.
   }
+  return [...disk, ...(memList(file) as T[])];
 }
 
 async function appendJson<T extends object>(file: string, entry: T): Promise<T> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
   const list = await readJson<T>(file);
   list.push(entry);
-  await fs.writeFile(path.join(DATA_DIR, file), JSON.stringify(list, null, 2));
+  try {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    await fs.writeFile(path.join(DATA_DIR, file), JSON.stringify(list, null, 2));
+    mem[file] = [];
+  } catch (error) {
+    console.warn("Local file write failed, keeping entry in memory:", error);
+    memList(file).push(entry);
+  }
   return entry;
 }
 
@@ -96,9 +115,13 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
 
 export async function createOrder(order: Order): Promise<StoredOrder> {
   if (hasDatabase()) {
-    await connectDB();
-    const doc = await OrderModel.create(order);
-    return { ...order, _id: String(doc._id) };
+    try {
+      await connectDB();
+      const doc = await OrderModel.create(order);
+      return { ...order, _id: String(doc._id) };
+    } catch (error) {
+      console.warn("MongoDB order write failed, using local order data:", error);
+    }
   }
   const entry: StoredOrder = {
     ...order,
@@ -111,9 +134,13 @@ export async function createOrder(order: Order): Promise<StoredOrder> {
 
 export async function createMessage(message: Message): Promise<StoredMessage> {
   if (hasDatabase()) {
-    await connectDB();
-    const doc = await MessageModel.create(message);
-    return { ...message, _id: String(doc._id) };
+    try {
+      await connectDB();
+      const doc = await MessageModel.create(message);
+      return { ...message, _id: String(doc._id) };
+    } catch (error) {
+      console.warn("MongoDB message write failed, using local message data:", error);
+    }
   }
   const entry: StoredMessage = {
     ...message,

@@ -38,12 +38,20 @@ export async function POST(request: Request) {
     );
   }
 
-  const saved = await createMessage({
-    name: name.slice(0, 120),
-    phone: phone.slice(0, 40),
-    topic: topic.slice(0, 80),
-    message: message.slice(0, 2000),
-  });
+  try {
+    const saved = await createMessage({
+      name: name.slice(0, 120),
+      phone: phone.slice(0, 40),
+      topic: topic.slice(0, 80),
+      message: message.slice(0, 2000),
+    });
 
-  return NextResponse.json({ message: saved }, { status: 201 });
+    return NextResponse.json({ message: saved }, { status: 201 });
+  } catch (error) {
+    console.error("Contact message failed:", error);
+    return NextResponse.json(
+      { error: "Could not send the message. Please try again." },
+      { status: 503 }
+    );
+  }
 }

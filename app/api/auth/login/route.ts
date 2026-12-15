@@ -30,37 +30,45 @@ export async function POST(request: Request) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
     return fieldError("email", "Enter a valid email");
 
-  const user = await getUserByEmail(email);
-  if (!user) {
+  try {
+    const user = await getUserByEmail(email);
+    if (!user) {
+      return NextResponse.json(
+        { message: "Wrong email or password", field: "email" },
+        { status: 401 }
+      );
+    }
+
+    const ok = await verifyPassword(password, user.passwordHash);
+    if (!ok) {
+      return NextResponse.json(
+        { message: "Wrong email or password", field: "password" },
+        { status: 401 }
+      );
+    }
+
+    const token = createSessionToken({
+      id: user._id,
+      name: user.name,
+      email: user.email,
+    });
+
+    const response = NextResponse.json({
+      user: { id: user._id, name: user.name, email: user.email },
+    });
+    response.cookies.set("bharanii_session", token, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7,
+    });
+    return response;
+  } catch (error) {
+    console.error("Login failed:", error);
     return NextResponse.json(
-      { message: "Wrong email or password", field: "email" },
-      { status: 401 }
+      { error: "Could not log in. Please try again." },
+      { status: 503 }
     );
   }
-
-  const ok = await verifyPassword(password, user.passwordHash);
-  if (!ok) {
-    return NextResponse.json(
-      { message: "Wrong email or password", field: "password" },
-      { status: 401 }
-    );
-  }
-
-  const token = createSessionToken({
-    id: user._id,
-    name: user.name,
-    email: user.email,
-  });
-
-  const response = NextResponse.json({
-    user: { id: user._id, name: user.name, email: user.email },
-  });
-  response.cookies.set("bharanii_session", token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 7,
-  });
-  return response;
 }
