@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCart } from "./CartProvider";
 
 const LINKS = [
@@ -21,9 +21,12 @@ export default function Nav() {
     null,
   );
   const [authReady, setAuthReady] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMenuOpen(false);
+    setAccountOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -55,8 +58,29 @@ export default function Nav() {
     }
     setUser(null);
     setMenuOpen(false);
+    setAccountOpen(false);
     window.dispatchEvent(new Event("auth:changed"));
   }
+
+  useEffect(() => {
+    if (!accountOpen) return;
+    const onDown = (event: MouseEvent | TouchEvent) => {
+      if (accountRef.current && !accountRef.current.contains(event.target as Node)) {
+        setAccountOpen(false);
+      }
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setAccountOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("touchstart", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("touchstart", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [accountOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -138,18 +162,48 @@ export default function Nav() {
         ))}
         {authReady &&
           (user ? (
-            <>
-              <span className="nav-user" title={user.email ?? ""}>
-                Hi, {(user.name || user.email || "there").split(" ")[0]}
-              </span>
+            <div className="nav-account" ref={accountRef}>
               <button
                 type="button"
-                className="nav-auth-btn"
-                onClick={logout}
+                className={`nav-user${accountOpen ? " open" : ""}`}
+                title={user.email ?? ""}
+                aria-haspopup="menu"
+                aria-expanded={accountOpen}
+                onClick={() => setAccountOpen((open) => !open)}
               >
-                Logout
+                Hi, {(user.name || user.email || "there").split(" ")[0]}
+                <span className="nav-caret" aria-hidden="true">
+                  ▾
+                </span>
               </button>
-            </>
+              {accountOpen && (
+                <div className="nav-drop" role="menu">
+                  <div className="nav-drop-head">
+                    <strong>{user.name}</strong>
+                    <small>{user.email}</small>
+                  </div>
+                  <Link
+                    href="/dashboard"
+                    role="menuitem"
+                    className="nav-drop-item"
+                    onClick={() => {
+                      setAccountOpen(false);
+                      setMenuOpen(false);
+                    }}
+                  >
+                    Profile
+                  </Link>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="nav-drop-item nav-drop-logout"
+                    onClick={logout}
+                  >
+                    Logout
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <Link
               href="/login"
