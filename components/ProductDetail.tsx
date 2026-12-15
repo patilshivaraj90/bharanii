@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Product } from "@/lib/types";
+import { ensureLoggedIn } from "@/lib/client-auth";
 import { useCart } from "./CartProvider";
 
 const WHATSAPP_NUMBER =
@@ -14,7 +15,7 @@ export default function ProductDetail({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1);
   const [tab, setTab] = useState<Tab>("Description");
   const [scene, setScene] = useState(false);
-  const { add } = useCart();
+  const { add, showToast } = useCart();
 
   const size = product.sizes[sizeIndex];
   const price = Math.round(product.price * size.multiplier);
@@ -26,14 +27,19 @@ export default function ProductDetail({ product }: { product: Product }) {
     "How to use": product.usage,
   };
 
-  function buyOnWhatsApp() {
+  async function buyOnWhatsApp() {
     const text = `Hi Bharanii! I'd like to order ${quantity} × ${product.name} (${size.label}), total ₹${
       price * quantity
     }`;
-    window.open(
-      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`,
-      "_blank"
-    );
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+    const win = window.open("about:blank", "_blank");
+    if (!(await ensureLoggedIn())) {
+      win?.close();
+      showToast("Please log in or register first");
+      return;
+    }
+    if (win) win.location.href = url;
+    else window.open(url, "_blank");
   }
 
   return (

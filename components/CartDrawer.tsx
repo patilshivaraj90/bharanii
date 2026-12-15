@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ensureLoggedIn } from "@/lib/client-auth";
 import { lineKey, useCart } from "./CartProvider";
 
 const WHATSAPP_NUMBER =
@@ -20,7 +21,12 @@ export default function CartDrawer() {
 
   async function checkout() {
     if (lines.length === 0 || sending) return;
+    if (!(await ensureLoggedIn())) {
+      showToast("Please log in or register first");
+      return;
+    }
     setSending(true);
+    const win = window.open("about:blank", "_blank");
     try {
       const response = await fetch("/api/orders", {
         method: "POST",
@@ -33,6 +39,12 @@ export default function CartDrawer() {
           })),
         }),
       });
+      if (response.status === 401) {
+        win?.close();
+        showToast("Please log in or register first");
+        window.location.href = "/login";
+        return;
+      }
       const data = await response.json();
       if (!response.ok) throw new Error(data.error ?? "Could not save order");
 
@@ -44,12 +56,15 @@ export default function CartDrawer() {
             }`
         )
         .join("\n");
-      openWhatsApp(
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
         `Hi Bharanii! I'd like to order:\n${summary}\nTotal: ₹${total}`
-      );
+      )}`;
+      if (win) win.location.href = url;
+      else openWhatsApp(`Hi Bharanii! I'd like to order:\n${summary}\nTotal: ₹${total}`);
       showToast("Order saved. Opening WhatsApp…");
       closeDrawer();
     } catch (error) {
+      win?.close();
       showToast(
         error instanceof Error ? error.message : "Could not save order"
       );

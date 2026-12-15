@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { createOrder, getProducts } from "@/lib/db";
+import { readSessionToken } from "@/lib/auth";
 import type { OrderItem } from "@/lib/types";
 
 type IncomingItem = {
@@ -9,6 +11,16 @@ type IncomingItem = {
 };
 
 export async function POST(request: Request) {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("bharanii_session")?.value;
+  const session = token ? readSessionToken(token) : null;
+  if (!session) {
+    return NextResponse.json(
+      { error: "Please log in or register first" },
+      { status: 401 }
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();

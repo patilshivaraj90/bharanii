@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ensureLoggedIn } from "@/lib/client-auth";
 import { useCart } from "./CartProvider";
 
 const WHATSAPP_NUMBER =
@@ -50,14 +51,19 @@ export default function ContactForm() {
     }
   }
 
-  function sendOnWhatsApp() {
+  async function sendOnWhatsApp() {
     const text = `Hi Bharanii! I'm ${form.name || "a customer"} (${
       form.phone
     }). Topic: ${form.topic}. ${form.message}`;
-    window.open(
-      `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`,
-      "_blank"
-    );
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+    const win = window.open("about:blank", "_blank");
+    if (!(await ensureLoggedIn())) {
+      win?.close();
+      showToast("Please log in or register first");
+      return;
+    }
+    if (win) win.location.href = url;
+    else window.open(url, "_blank");
   }
 
   return (
