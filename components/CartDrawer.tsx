@@ -4,7 +4,7 @@ import { useState } from "react";
 import { lineKey, useCart } from "./CartProvider";
 
 const WHATSAPP_NUMBER =
-  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918000000000";
+  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "919538010770";
 
 function openWhatsApp(text: string) {
   window.open(

@@ -5,7 +5,7 @@ import type { Product } from "@/lib/types";
 import { useCart } from "./CartProvider";
 
 const WHATSAPP_NUMBER =
-  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "918000000000";
+  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "919538010770";
 
 type Tab = "Description" | "Ingredients" | "How to use";
 

@@ -32,7 +32,7 @@ export default function ContactPage() {
             <span className="ic">📞</span>
             <div>
               <b>Call / WhatsApp</b>
-              <p>+91 80000 00000</p>
+              <p>+91 95380 10770</p>
             </div>
           </div>
           <div className="ci">
