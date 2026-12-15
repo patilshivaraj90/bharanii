@@ -34,7 +34,7 @@ h1,
 h2,
 h3,
 .pf {
-  font-family: var(--font-serif), "Playfair Display", Georgia, serif;
+  font-family: var(--font-sans), Nunito, sans-serif;
 }
 
 .gt {
@@ -72,7 +72,7 @@ nav.site-nav {
   display: flex;
   align-items: center;
   gap: 10px;
-  font: 700 1.5rem var(--font-serif), "Playfair Display", Georgia, serif;
+  font: 700 1.5rem var(--font-sans), Nunito, sans-serif;
 }
 
 .brand img {
@@ -416,8 +416,7 @@ h2 {
 }
 
 .hh {
-  font: 900 clamp(4.2rem, 17vw, 11rem) / 1 var(--font-serif), "Playfair Display",
-    Georgia, serif;
+  font: 900 clamp(4.2rem, 17vw, 11rem) / 1 var(--font-sans), Nunito, sans-serif;
   letter-spacing: -0.03em;
   margin: 6px 0 10px;
   filter: drop-shadow(0 0 40px #d4a73a44);
@@ -444,8 +443,7 @@ h2 {
 }
 
 .sub {
-  font: italic 500 clamp(1.1rem, 3vw, 1.7rem) / 1.3 var(--font-serif),
-    "Playfair Display", Georgia, serif;
+  font: italic 500 clamp(1.1rem, 3vw, 1.7rem) / 1.3 var(--font-sans), Nunito, sans-serif;
   color: var(--g3);
   margin-bottom: 6px;
 }
@@ -502,7 +500,7 @@ h2 {
   border: 1px solid var(--line);
   background: #fffdf8d9;
   color: var(--g3);
-  font: 1.8rem/1 var(--font-serif), Georgia, serif;
+  font: 1.8rem/1 var(--font-sans), Nunito, sans-serif;
   cursor: pointer;
   display: grid;
   place-items: center;
@@ -589,7 +587,7 @@ h2 {
 .marq div {
   display: inline-block;
   animation: mq 30s linear infinite;
-  font: italic 700 1.9rem var(--font-serif), "Playfair Display", Georgia, serif;
+  font: italic 700 1.9rem var(--font-sans), Nunito, sans-serif;
 }
 
 .marq span {
@@ -649,7 +647,7 @@ h2 {
 }
 
 .stats .n {
-  font: 900 3.4rem var(--font-serif), "Playfair Display", Georgia, serif;
+  font: 900 3.4rem var(--font-sans), Nunito, sans-serif;
 }
 
 .stats p {
@@ -700,7 +698,7 @@ h2 {
 
 .st::before {
   content: "0" counter(s);
-  font: 900 2.4rem var(--font-serif), "Playfair Display", Georgia, serif;
+  font: 900 2.4rem var(--font-sans), Nunito, sans-serif;
   background: var(--goldt);
   -webkit-background-clip: text;
   background-clip: text;
@@ -1108,7 +1106,7 @@ h2 {
 }
 
 .dash-name {
-  font: 700 1.25rem var(--font-serif), "Playfair Display", Georgia, serif;
+  font: 700 1.25rem var(--font-sans), Nunito, sans-serif;
   color: var(--ink);
 }
 
@@ -1169,8 +1167,7 @@ h2 {
   left: 0;
   right: 0;
   text-align: center;
-  font: 900 clamp(3.6rem, 17vw, 14rem) / 1 var(--font-serif),
-    "Playfair Display", Georgia, serif;
+  font: 900 clamp(3.6rem, 17vw, 14rem) / 1 var(--font-sans), Nunito, sans-serif;
   letter-spacing: -0.04em;
   white-space: nowrap;
   background: var(--goldw);
