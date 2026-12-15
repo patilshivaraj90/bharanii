@@ -98,7 +98,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       setSuccess(true);
       window.dispatchEvent(new Event("auth:changed"));
       window.setTimeout(() => {
-        router.push("/");
+        router.push("/dashboard");
         router.refresh();
       }, 600);
     } catch (err) {
@@ -239,7 +239,9 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       )}
       {success && (
         <p className="note auth-success" role="status">
-          {mode === "login" ? "Logged in. Taking you home…" : "Account created. Taking you home…"}
+          {mode === "login"
+            ? "Logged in. Taking you to your dashboard…"
+            : "Account created. Taking you to your dashboard…"}
         </p>
       )}
       <button
