@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Nunito, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/CartProvider";
 import Nav from "@/components/Nav";
@@ -8,9 +8,9 @@ import CartDrawer from "@/components/CartDrawer";
 import Toast from "@/components/Toast";
 import MouseGlow from "@/components/MouseGlow";
 
-const sans = Inter({
+const sans = Nunito({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-sans",
   display: "swap",
 });
