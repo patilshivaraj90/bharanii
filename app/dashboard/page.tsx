@@ -30,9 +30,13 @@ export default async function DashboardPage() {
       <p className="lead">Welcome to your dashboard.</p>
       <div className="dash-grid">
         <div className="dash-card">
-          <span className="eyebrow">Profile</span>
+          <span className="eyebrow">Account</span>
           <p className="dash-name">{user.name}</p>
-          <p className="note">{user.email}</p>
+          <div className="dash-links">
+            <Link href="/profile" className="dash-link">
+              Open profile
+            </Link>
+          </div>
         </div>
         <div className="dash-card">
           <span className="eyebrow">Quick links</span>

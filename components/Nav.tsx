@@ -191,6 +191,17 @@ export default function Nav() {
                       setMenuOpen(false);
                     }}
                   >
+                    Dashboard
+                  </Link>
+                  <Link
+                    href="/profile"
+                    role="menuitem"
+                    className="nav-drop-item"
+                    onClick={() => {
+                      setAccountOpen(false);
+                      setMenuOpen(false);
+                    }}
+                  >
                     Profile
                   </Link>
                   <button
