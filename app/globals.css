@@ -169,6 +169,33 @@ nav.site-nav {
   background: var(--gold);
 }
 
+.nav-user {
+  padding: 8px 10px;
+  font-size: 0.85rem;
+  color: var(--g1);
+  white-space: nowrap;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-auth-btn {
+  padding: 8px 14px;
+  border: 1px solid #d4a73a55;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--mut);
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.nav-auth-btn:hover {
+  color: #1a1204;
+  background: var(--gold);
+}
+
 .btn {
   border: 0;
   cursor: pointer;
@@ -1633,6 +1660,15 @@ footer img {
     margin-top: 8px;
     text-align: center;
     width: 100%;
+  }
+  .nav-user {
+    padding: 12px 14px;
+    max-width: none;
+  }
+  .nav-auth-btn {
+    padding: 12px 14px;
+    border-radius: 12px;
+    text-align: left;
   }
   section {
     padding: 46px 5vw;

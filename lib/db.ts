@@ -160,6 +160,8 @@ export async function createUser(input: {
   passwordHash: string;
 }): Promise<StoredUser> {
   const normalized = input.email.trim().toLowerCase();
+
+  // Try MongoDB first if it is reachable.
   if (hasDatabase()) {
     try {
       await connectDB();
@@ -177,8 +179,11 @@ export async function createUser(input: {
       };
     } catch (error) {
       console.warn("MongoDB user write failed, using local user data:", error);
+      // fall through to local JSON fallback
     }
   }
+
+  // Local JSON fallback. Works on the local server and as a backup on Vercel.
   const entry: StoredUser = {
     _id: `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     name: input.name.trim(),

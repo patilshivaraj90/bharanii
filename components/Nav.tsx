@@ -17,10 +17,46 @@ export default function Nav() {
   const pathname = usePathname();
   const { count, openDrawer } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [user, setUser] = useState<{ name?: string; email?: string } | null>(
+    null,
+  );
+  const [authReady, setAuthReady] = useState(false);
 
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    let alive = true;
+    async function loadUser() {
+      try {
+        const res = await fetch("/api/auth/me", { cache: "no-store" });
+        const data = await res.json();
+        if (alive) setUser(res.ok ? data.user : null);
+      } catch {
+        if (alive) setUser(null);
+      } finally {
+        if (alive) setAuthReady(true);
+      }
+    }
+    loadUser();
+    window.addEventListener("auth:changed", loadUser);
+    return () => {
+      alive = false;
+      window.removeEventListener("auth:changed", loadUser);
+    };
+  }, []);
+
+  async function logout() {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      // ignore network error and clear local state anyway
+    }
+    setUser(null);
+    setMenuOpen(false);
+    window.dispatchEvent(new Event("auth:changed"));
+  }
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -100,6 +136,29 @@ export default function Nav() {
             {link.label}
           </Link>
         ))}
+        {authReady &&
+          (user ? (
+            <>
+              <span className="nav-user" title={user.email ?? ""}>
+                Hi, {(user.name || user.email || "there").split(" ")[0]}
+              </span>
+              <button
+                type="button"
+                className="nav-auth-btn"
+                onClick={logout}
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <Link
+              href="/login"
+              className={pathname.startsWith("/login") ? "on" : ""}
+              onClick={() => setMenuOpen(false)}
+            >
+              Login
+            </Link>
+          ))}
         <button
           className="btn"
           id="cartBtn"

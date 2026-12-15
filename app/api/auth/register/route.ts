@@ -6,6 +6,14 @@ function clean(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function fieldError(field: string, message: string) {
+  return NextResponse.json({ message, field }, { status: 400 });
+}
+
+export async function GET() {
+  return NextResponse.json({ message: "Use POST to create an account" }, { status: 405 });
+}
+
 export async function POST(request: Request) {
   let body: unknown;
   try {
@@ -19,27 +27,18 @@ export async function POST(request: Request) {
   const password = clean((body as Record<string, unknown>)?.password);
 
   if (name.length < 2) {
-    return NextResponse.json(
-      { error: "Name must have at least 2 characters" },
-      { status: 400 }
-    );
+    return fieldError("name", "Name needs at least 2 characters");
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return NextResponse.json({ error: "Enter a valid email" }, { status: 400 });
+    return fieldError("email", "Enter a valid email");
   }
   if (password.length < 8) {
-    return NextResponse.json(
-      { error: "Password must have at least 8 characters" },
-      { status: 400 }
-    );
+    return fieldError("password", "Password needs at least 8 characters");
   }
 
   const existing = await getUserByEmail(email);
   if (existing) {
-    return NextResponse.json(
-      { error: "An account with this email already exists" },
-      { status: 409 }
-    );
+    return fieldError("email", "An account with this email already exists");
   }
 
   const passwordHash = await hashPassword(password);
