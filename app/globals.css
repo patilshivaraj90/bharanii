@@ -2164,13 +2164,14 @@ footer img {
    Coldfront-style hero banner
    --------------------------------------------------------------- */
 .cf-hero {
-  min-height: calc(100svh - 106px);
+  margin-top: -106px;
+  min-height: 100svh;
   display: grid;
   place-items: center;
   text-align: left;
   position: relative;
   overflow: hidden;
-  padding: 56px 5vw 120px;
+  padding: 140px 5vw 120px;
   background: var(--hero-bg, linear-gradient(135deg, #f9edd4, #f3ddb4));
   color: var(--hero-ink, #2a1d0f);
   transition: background 0.6s ease, color 0.6s ease;
@@ -2611,8 +2612,9 @@ footer img {
 
 @media (max-width: 760px) {
   .cf-hero {
-    min-height: calc(100svh - 82px);
-    padding: 34px 5vw 92px;
+    margin-top: -82px;
+    min-height: 100svh;
+    padding: 98px 5vw 92px;
   }
   .cf-hero .hh {
     font-size: clamp(2.5rem, 13vw, 4rem);
