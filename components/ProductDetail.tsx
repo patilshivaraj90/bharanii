@@ -33,6 +33,23 @@ export default function ProductDetail({ product }: { product: Product }) {
     }`;
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
     if (!(await ensureLoggedIn())) return;
+    const postOrder = () =>
+      fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: [{ productId: product.id, sizeIndex, quantity }],
+        }),
+      });
+    try {
+      let response = await postOrder();
+      if (response.status === 401) {
+        if (!(await ensureLoggedIn())) return;
+        response = await postOrder();
+      }
+    } catch {
+      // Still open WhatsApp if saving the order fails.
+    }
     const win = window.open(url, "_blank");
     if (!win) window.location.href = url;
   }

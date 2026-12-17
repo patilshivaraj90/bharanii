@@ -6,11 +6,11 @@ import { OrderModel } from "./models/Order";
 import { MessageModel } from "./models/Message";
 import { UserModel } from "./models/User";
 import { PRODUCTS } from "./seed-data";
-import type { Message, Order, Product } from "./types";
+import type { Message, Order, OrderRecord, Product } from "./types";
 
 const DATA_DIR = path.join(process.cwd(), ".data");
 
-type StoredOrder = Order & { _id: string };
+type StoredOrder = OrderRecord;
 type StoredMessage = Message & { _id: string };
 
 // On Vercel the project folder is read-only. Keep entries in memory then,
@@ -130,6 +130,62 @@ export async function createOrder(order: Order): Promise<StoredOrder> {
   };
   await appendJson("orders.json", entry);
   return entry;
+}
+
+function toOrderRecord(doc: Record<string, unknown>): OrderRecord {
+  const created = doc.createdAt;
+  return {
+    _id: String(doc._id ?? ""),
+    items: (doc.items as OrderRecord["items"]) ?? [],
+    total: Number(doc.total ?? 0),
+    name: typeof doc.name === "string" ? doc.name : "",
+    phone: typeof doc.phone === "string" ? doc.phone : "",
+    userId: typeof doc.userId === "string" ? doc.userId : "",
+    email: typeof doc.email === "string" ? doc.email : "",
+    status: typeof doc.status === "string" ? doc.status : "new",
+    createdAt: created
+      ? new Date(created as string | Date).toISOString()
+      : undefined,
+  };
+}
+
+function sortNewestFirst(orders: OrderRecord[]): OrderRecord[] {
+  return [...orders].sort((a, b) =>
+    (b.createdAt ?? "").localeCompare(a.createdAt ?? "")
+  );
+}
+
+export async function getUserOrders(userId: string): Promise<OrderRecord[]> {
+  if (hasDatabase()) {
+    try {
+      await connectDB();
+      const docs = await OrderModel.find({ userId })
+        .sort({ createdAt: -1 })
+        .lean();
+      return docs.map((d) =>
+        toOrderRecord(d as unknown as Record<string, unknown>)
+      );
+    } catch (error) {
+      console.warn("MongoDB order read failed, using local order data:", error);
+    }
+  }
+  const local = await readJson<OrderRecord>("orders.json");
+  return sortNewestFirst(local.filter((order) => order.userId === userId));
+}
+
+export async function getAllOrders(): Promise<OrderRecord[]> {
+  if (hasDatabase()) {
+    try {
+      await connectDB();
+      const docs = await OrderModel.find({}).sort({ createdAt: -1 }).lean();
+      return docs.map((d) =>
+        toOrderRecord(d as unknown as Record<string, unknown>)
+      );
+    } catch (error) {
+      console.warn("MongoDB order read failed, using local order data:", error);
+    }
+  }
+  return sortNewestFirst(await readJson<OrderRecord>("orders.json"));
 }
 
 export async function createMessage(message: Message): Promise<StoredMessage> {

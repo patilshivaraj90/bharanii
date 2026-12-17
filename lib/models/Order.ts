@@ -15,6 +15,8 @@ const OrderSchema = new Schema(
     total: { type: Number, required: true },
     name: { type: String, default: "" },
     phone: { type: String, default: "" },
+    userId: { type: String, default: "", index: true },
+    email: { type: String, default: "" },
     status: { type: String, default: "new" },
   },
   { timestamps: true }

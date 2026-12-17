@@ -43,6 +43,9 @@ export type Order = {
   total: number;
   name?: string;
   phone?: string;
+  userId?: string;
+  email?: string;
+  status?: string;
   createdAt?: string;
 };
 

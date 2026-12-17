@@ -82,7 +82,12 @@ export async function POST(request: Request) {
     const order = await createOrder({
       items,
       total,
-      name: typeof payload.name === "string" ? payload.name.slice(0, 120) : "",
+      userId: session.id,
+      email: session.email,
+      name:
+        typeof payload.name === "string" && payload.name.trim()
+          ? payload.name.trim().slice(0, 120)
+          : session.name,
       phone: typeof payload.phone === "string" ? payload.phone.slice(0, 40) : "",
     });
 
