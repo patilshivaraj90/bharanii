@@ -7,13 +7,6 @@ import { lineKey, useCart } from "./CartProvider";
 const WHATSAPP_NUMBER =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "919538010770";
 
-function openWhatsApp(text: string) {
-  window.open(
-    `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`,
-    "_blank"
-  );
-}
-
 export default function CartDrawer() {
   const { lines, count, total, drawerOpen, closeDrawer, remove, showToast } =
     useCart();
@@ -21,11 +14,7 @@ export default function CartDrawer() {
 
   async function checkout() {
     if (lines.length === 0 || sending) return;
-    const win = window.open("about:blank", "_blank");
-    if (!(await ensureLoggedIn())) {
-      win?.close();
-      return;
-    }
+    if (!(await ensureLoggedIn())) return;
     setSending(true);
     try {
       const postOrder = () =>
@@ -43,14 +32,10 @@ export default function CartDrawer() {
       let response = await postOrder();
       if (response.status === 401) {
         // The session expired. Ask to log in again in the popup, then retry.
-        if (!(await ensureLoggedIn())) {
-          win?.close();
-          return;
-        }
+        if (!(await ensureLoggedIn())) return;
         response = await postOrder();
       }
       if (response.status === 401) {
-        win?.close();
         showToast("Please log in or register first");
         return;
       }
@@ -68,12 +53,11 @@ export default function CartDrawer() {
       const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
         `Hi Bharanii! I'd like to order:\n${summary}\nTotal: ₹${total}`
       )}`;
-      if (win) win.location.href = url;
-      else openWhatsApp(`Hi Bharanii! I'd like to order:\n${summary}\nTotal: ₹${total}`);
       showToast("Order saved. Opening WhatsApp…");
       closeDrawer();
+      const win = window.open(url, "_blank");
+      if (!win) window.location.href = url;
     } catch (error) {
-      win?.close();
       showToast(
         error instanceof Error ? error.message : "Could not save order"
       );

@@ -56,14 +56,9 @@ export default function ContactForm() {
       form.phone
     }). Topic: ${form.topic}. ${form.message}`;
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
-    const win = window.open("about:blank", "_blank");
-    if (!(await ensureLoggedIn())) {
-      win?.close();
-      showToast("Please log in or register first");
-      return;
-    }
-    if (win) win.location.href = url;
-    else window.open(url, "_blank");
+    if (!(await ensureLoggedIn())) return;
+    const win = window.open(url, "_blank");
+    if (!win) window.location.href = url;
   }
 
   return (

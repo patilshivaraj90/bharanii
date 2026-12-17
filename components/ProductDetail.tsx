@@ -15,7 +15,7 @@ export default function ProductDetail({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1);
   const [tab, setTab] = useState<Tab>("Description");
   const [scene, setScene] = useState(false);
-  const { add, showToast } = useCart();
+  const { add } = useCart();
 
   const size = product.sizes[sizeIndex];
   const price = Math.round(product.price * size.multiplier);
@@ -32,14 +32,9 @@ export default function ProductDetail({ product }: { product: Product }) {
       price * quantity
     }`;
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
-    const win = window.open("about:blank", "_blank");
-    if (!(await ensureLoggedIn())) {
-      win?.close();
-      showToast("Please log in or register first");
-      return;
-    }
-    if (win) win.location.href = url;
-    else window.open(url, "_blank");
+    if (!(await ensureLoggedIn())) return;
+    const win = window.open(url, "_blank");
+    if (!win) window.location.href = url;
   }
 
   return (
