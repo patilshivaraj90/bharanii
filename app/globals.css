@@ -51,20 +51,24 @@ a {
 
 nav.site-nav {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  right: auto;
+  width: min(94vw, 1120px);
   z-index: 50;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  padding: 10px 5vw;
-  background: #080807f2;
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid #d4a73a55;
+  padding: 8px 10px 8px 24px;
+  background: #0c0c0be6;
+  backdrop-filter: blur(18px);
+  border: 1px solid #ffffff26;
+  border-radius: 22px;
+  box-shadow: 0 18px 40px -22px #000;
   --ink: #f3e9d2;
-  --mut: #a89a7c;
+  --mut: #b9b3a6;
   --line: #d4a73a33;
 }
 
@@ -76,14 +80,14 @@ nav.site-nav {
 }
 
 .brand img {
-  height: 74px;
+  height: 54px;
   width: auto;
   mix-blend-mode: lighten;
 }
 
 .links {
   display: flex;
-  gap: 6px;
+  gap: 4px;
   align-items: center;
 }
 
@@ -165,8 +169,8 @@ nav.site-nav {
 
 .links a:hover,
 .links a.on {
-  color: #1a1204;
-  background: var(--gold);
+  color: #fffdf8;
+  background: #ffffff1f;
 }
 
 .nav-account {
@@ -192,9 +196,9 @@ nav.site-nav {
 
 .nav-user:hover,
 .nav-user.open {
-  color: #1a1204;
-  background: var(--gold);
-  border-color: var(--gold);
+  color: #fffdf8;
+  background: #ffffff1f;
+  border-color: #ffffff40;
 }
 
 .nav-caret {
@@ -316,8 +320,18 @@ nav.site-nav {
 }
 
 main {
-  padding-top: 94px;
+  padding-top: 106px;
   min-height: 100svh;
+}
+
+nav.site-nav #cartBtn {
+  background: #fffdf8;
+  color: #12110d;
+  font-weight: 700;
+}
+
+nav.site-nav #cartBtn:hover {
+  box-shadow: 0 10px 30px -10px #ffffff80;
 }
 
 section {
@@ -1911,8 +1925,11 @@ footer img {
 
 @media (max-width: 760px) {
   nav.site-nav {
-    padding: 8px 4vw;
+    top: 10px;
+    width: 94vw;
+    padding: 6px 8px 6px 16px;
     gap: 8px;
+    border-radius: 18px;
   }
   .nav-toggle {
     display: inline-flex;
@@ -1925,20 +1942,21 @@ footer img {
     display: none;
   }
   .brand img {
-    height: 54px;
+    height: 42px;
   }
   .links {
     position: absolute;
-    top: 100%;
+    top: calc(100% + 8px);
     left: 0;
     right: 0;
     display: none;
     flex-direction: column;
     align-items: stretch;
     gap: 4px;
-    padding: 10px 4vw 16px;
-    background: #080807f7;
-    border-bottom: 1px solid #d4a73a55;
+    padding: 10px;
+    background: #0c0c0bf7;
+    border: 1px solid #ffffff26;
+    border-radius: 18px;
     box-shadow: 0 24px 40px -20px #000;
   }
   .links.open {
@@ -1975,7 +1993,7 @@ footer img {
     padding: 46px 5vw;
   }
   main {
-    padding-top: 70px;
+    padding-top: 82px;
   }
   .hero {
     min-height: calc(100svh - 70px);
@@ -2146,7 +2164,7 @@ footer img {
    Coldfront-style hero banner
    --------------------------------------------------------------- */
 .cf-hero {
-  min-height: calc(100svh - 94px);
+  min-height: calc(100svh - 106px);
   display: grid;
   place-items: center;
   text-align: left;
@@ -2593,7 +2611,7 @@ footer img {
 
 @media (max-width: 760px) {
   .cf-hero {
-    min-height: calc(100svh - 70px);
+    min-height: calc(100svh - 82px);
     padding: 34px 5vw 92px;
   }
   .cf-hero .hh {
