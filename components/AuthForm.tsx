@@ -3,7 +3,15 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function AuthForm({ mode }: { mode: "login" | "register" }) {
+export default function AuthForm({
+  mode,
+  onSuccess,
+  onSwitch,
+}: {
+  mode: "login" | "register";
+  onSuccess?: () => void;
+  onSwitch?: (mode: "login" | "register") => void;
+}) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -98,6 +106,10 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       setSuccess(true);
       window.dispatchEvent(new Event("auth:changed"));
       window.setTimeout(() => {
+        if (onSuccess) {
+          onSuccess();
+          return;
+        }
         router.push("/dashboard");
         router.refresh();
       }, 600);
@@ -240,8 +252,12 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       {success && (
         <p className="note auth-success" role="status">
           {mode === "login"
-            ? "Logged in. Taking you to your dashboard…"
-            : "Account created. Taking you to your dashboard…"}
+            ? onSuccess
+              ? "Logged in. Continuing…"
+              : "Logged in. Taking you to your dashboard…"
+            : onSuccess
+              ? "Account created. Continuing…"
+              : "Account created. Taking you to your dashboard…"}
         </p>
       )}
       <button
@@ -264,11 +280,33 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       <p className="note">
         {mode === "login" ? (
           <>
-            New here? <a href="/register">Create an account</a>
+            New here?{" "}
+            {onSwitch ? (
+              <button
+                type="button"
+                className="auth-switch"
+                onClick={() => onSwitch("register")}
+              >
+                Create an account
+              </button>
+            ) : (
+              <a href="/register">Create an account</a>
+            )}
           </>
         ) : (
           <>
-            Already have an account? <a href="/login">Log in</a>
+            Already have an account?{" "}
+            {onSwitch ? (
+              <button
+                type="button"
+                className="auth-switch"
+                onClick={() => onSwitch("login")}
+              >
+                Log in
+              </button>
+            ) : (
+              <a href="/login">Log in</a>
+            )}
           </>
         )}
       </p>

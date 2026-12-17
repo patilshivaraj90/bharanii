@@ -21,28 +21,37 @@ export default function CartDrawer() {
 
   async function checkout() {
     if (lines.length === 0 || sending) return;
+    const win = window.open("about:blank", "_blank");
     if (!(await ensureLoggedIn())) {
-      showToast("Please log in or register first");
+      win?.close();
       return;
     }
     setSending(true);
-    const win = window.open("about:blank", "_blank");
     try {
-      const response = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: lines.map((l) => ({
-            productId: l.productId,
-            sizeIndex: l.sizeIndex,
-            quantity: l.quantity,
-          })),
-        }),
-      });
+      const postOrder = () =>
+        fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            items: lines.map((l) => ({
+              productId: l.productId,
+              sizeIndex: l.sizeIndex,
+              quantity: l.quantity,
+            })),
+          }),
+        });
+      let response = await postOrder();
+      if (response.status === 401) {
+        // The session expired. Ask to log in again in the popup, then retry.
+        if (!(await ensureLoggedIn())) {
+          win?.close();
+          return;
+        }
+        response = await postOrder();
+      }
       if (response.status === 401) {
         win?.close();
         showToast("Please log in or register first");
-        window.location.href = "/login";
         return;
       }
       const data = await response.json();

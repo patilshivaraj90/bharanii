@@ -5,6 +5,7 @@ import { CartProvider } from "@/components/CartProvider";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import CartDrawer from "@/components/CartDrawer";
+import AuthModal from "@/components/AuthModal";
 import Toast from "@/components/Toast";
 import MouseGlow from "@/components/MouseGlow";
 
@@ -40,6 +41,7 @@ export default function RootLayout({
           <main>{children}</main>
           <Footer />
           <CartDrawer />
+          <AuthModal />
           <Toast />
         </CartProvider>
       </body>
