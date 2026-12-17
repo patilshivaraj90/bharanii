@@ -22,7 +22,11 @@ export default function Nav() {
   );
   const [authReady, setAuthReady] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [line, setLine] = useState<{ left: number; width: number } | null>(
+    null,
+  );
   const accountRef = useRef<HTMLDivElement>(null);
+  const linksRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -91,6 +95,28 @@ export default function Nav() {
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
+  // Move the underline to the active link. The CSS transition slides it.
+  useEffect(() => {
+    const update = () => {
+      const wrap = linksRef.current;
+      const el = wrap?.querySelector<HTMLElement>(":scope > a.on");
+      if (!wrap || !el) {
+        setLine(null);
+        return;
+      }
+      const wrapRect = wrap.getBoundingClientRect();
+      const elRect = el.getBoundingClientRect();
+      if (!elRect.width) {
+        setLine(null);
+        return;
+      }
+      setLine({ left: elRect.left - wrapRect.left, width: elRect.width });
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [pathname, authReady, user, menuOpen]);
+
   return (
     <nav className="site-nav">
       <Link href="/" className="brand" onClick={() => setMenuOpen(false)}>
@@ -141,7 +167,24 @@ export default function Nav() {
         </svg>
         <b>{count}</b>
       </button>
-      <div id="nav-links" className={`links${menuOpen ? " open" : ""}`}>
+      <div
+        id="nav-links"
+        className={`links${menuOpen ? " open" : ""}`}
+        ref={linksRef}
+      >
+        <span
+          className="nav-line"
+          aria-hidden="true"
+          style={
+            line
+              ? {
+                  width: line.width,
+                  transform: `translateX(${line.left}px)`,
+                  opacity: 1,
+                }
+              : { width: 0, opacity: 0 }
+          }
+        />
         {LINKS.map((link) => (
           <Link
             key={link.href}

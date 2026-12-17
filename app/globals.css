@@ -86,9 +86,23 @@ nav.site-nav {
 }
 
 .links {
+  position: relative;
   display: flex;
   gap: 4px;
   align-items: center;
+}
+
+.nav-line {
+  position: absolute;
+  left: 0;
+  bottom: 3px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--g1);
+  pointer-events: none;
+  transition: transform 0.6s cubic-bezier(0.22, 0.8, 0.2, 1),
+    width 0.6s cubic-bezier(0.22, 0.8, 0.2, 1), opacity 0.3s;
+  will-change: transform, width;
 }
 
 .cart-icon {
@@ -175,10 +189,7 @@ nav.site-nav {
 .links a.on {
   color: #fffdf8;
   background: transparent;
-  text-decoration: underline;
-  text-decoration-color: var(--g1);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 7px;
+  text-decoration: none;
 }
 
 .nav-account {
@@ -1970,10 +1981,19 @@ footer img {
   .links.open {
     display: flex;
   }
+  .nav-line {
+    display: none;
+  }
   .links a {
     padding: 12px 14px;
     font-size: 0.95rem;
     border-radius: 12px;
+  }
+  .links a.on {
+    text-decoration: underline;
+    text-decoration-color: var(--g1);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
   }
   #cartBtn {
     margin-top: 8px;
