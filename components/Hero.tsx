@@ -5,10 +5,10 @@ import Link from "next/link";
 
 type Slide = {
   eyebrow: string;
-  title: string;
-  size: "lg" | "md" | "sm";
+  lines: string[];
   sub: string;
   text: string;
+  tags: string[];
   cta: string;
   href: string;
   ghost: string;
@@ -16,15 +16,24 @@ type Slide = {
   image: string;
   imageAlt: string;
   fit: "contain" | "cover";
+  watermark: string;
+  floats: string[];
+  badgeTop: string;
+  badgeBottom: string;
+  specs: { label: string; value: string }[];
+  bg: string;
+  ink: string;
+  accent: string;
+  waterColor: string;
 };
 
 const SLIDES: Slide[] = [
   {
-    eyebrow: "Homemade Goodness · Hubballi",
-    title: "Bharanii",
-    size: "lg",
+    eyebrow: "Small batch 01 / 04 · Hubballi",
+    lines: ["HOMEMADE", "GOODNESS."],
     sub: "Spices ✦ Chutneys ✦ Bakery ✦ Chocolates",
     text: "Stone-ground spices, tangy chutneys, fresh-baked treats and handcrafted chocolates, made in small batches from Hubballi.",
+    tags: ["Stone-ground", "Small batch", "No additives"],
     cta: "Shop the range",
     href: "/products",
     ghost: "Our story",
@@ -32,13 +41,27 @@ const SLIDES: Slide[] = [
     image: "/images/sc-group.jpg",
     imageAlt: "Bharanii spice jars on a wooden table",
     fit: "cover",
+    watermark: "BHARANII",
+    floats: ["🌶️", "🫙", "✦", "🍫", "🌿"],
+    badgeTop: "100%",
+    badgeBottom: "Natural",
+    specs: [
+      { label: "Made in", value: "Hubballi" },
+      { label: "Batches", value: "Small" },
+      { label: "Dispatch", value: "24 hours" },
+      { label: "Ingredients", value: "Honest" },
+    ],
+    bg: "linear-gradient(135deg, #f9edd4 0%, #f3ddb4 100%)",
+    ink: "#2a1d0f",
+    accent: "#8a6414",
+    waterColor: "rgba(255, 253, 248, 0.55)",
   },
   {
-    eyebrow: "Stone-ground spices",
-    title: "Spices",
-    size: "lg",
+    eyebrow: "Small batch 02 / 04 · Spices",
+    lines: ["GROUND", "SLOW."],
     sub: "Roasted and ground in small batches",
     text: "Whole spices are roasted and ground slowly, so the aroma stays in the jar and reaches your kitchen.",
+    tags: ["Chilli", "Turmeric", "Garam masala"],
     cta: "Shop spices",
     href: "/products?category=spices",
     ghost: "Our process",
@@ -46,13 +69,27 @@ const SLIDES: Slide[] = [
     image: "/images/im-tu.webp",
     imageAlt: "Bharanii turmeric powder jar",
     fit: "contain",
+    watermark: "SPICES",
+    floats: ["🌶️", "🟡", "✦", "🫚", "🥄"],
+    badgeTop: "40+",
+    badgeBottom: "Spices",
+    specs: [
+      { label: "Grind", value: "Stone" },
+      { label: "Aroma", value: "Fresh" },
+      { label: "Additives", value: "None" },
+      { label: "Best for", value: "Daily cooking" },
+    ],
+    bg: "linear-gradient(135deg, #fbe9df 0%, #f6cdbd 100%)",
+    ink: "#3a1c14",
+    accent: "#a33b1c",
+    waterColor: "rgba(255, 250, 245, 0.55)",
   },
   {
-    eyebrow: "Small-batch chutneys",
-    title: "Chutneys",
-    size: "md",
-    sub: "Hand-ground, tangy, no preservatives",
+    eyebrow: "Small batch 03 / 04 · Chutneys",
+    lines: ["TANGY", "BY HAND."],
+    sub: "Hand-ground, no preservatives",
     text: "Family recipes ground fresh in small batches. Good with rice, dosa, idli and hot rotis.",
+    tags: ["Groundnut", "Hand-ground", "No preservatives"],
     cta: "Shop chutneys",
     href: "/products?category=chutney",
     ghost: "Our story",
@@ -60,13 +97,27 @@ const SLIDES: Slide[] = [
     image: "/images/im-gn.webp",
     imageAlt: "Bharanii groundnut chutney jar",
     fit: "contain",
+    watermark: "CHUTNEY",
+    floats: ["🥜", "🌿", "✦", "🌶️", "🥣"],
+    badgeTop: "0",
+    badgeBottom: "Additives",
+    specs: [
+      { label: "Method", value: "Hand-ground" },
+      { label: "Taste", value: "Tangy" },
+      { label: "Preservatives", value: "None" },
+      { label: "Pairs with", value: "Rice & dosa" },
+    ],
+    bg: "linear-gradient(135deg, #eaf2dd 0%, #d4e3bd 100%)",
+    ink: "#223018",
+    accent: "#4f6b2a",
+    waterColor: "rgba(252, 255, 245, 0.6)",
   },
   {
-    eyebrow: "Bakery and chocolates",
-    title: "Chocolates",
-    size: "sm",
+    eyebrow: "Small batch 04 / 04 · Bakery & Chocolates",
+    lines: ["MELT", "SLOWLY."],
     sub: "Handcrafted in our own kitchen",
     text: "Fresh-baked treats and handcrafted chocolates, made in small batches and packed the same day.",
+    tags: ["Handcrafted", "Fresh-baked", "Gift boxes"],
     cta: "Shop chocolates",
     href: "/products?category=chocolates",
     ghost: "See bakes",
@@ -74,6 +125,20 @@ const SLIDES: Slide[] = [
     image: "/images/im-ch.webp",
     imageAlt: "Bharanii handcrafted chocolate",
     fit: "contain",
+    watermark: "MELT",
+    floats: ["🍫", "🍪", "✦", "🧁", "🍰"],
+    badgeTop: "24h",
+    badgeBottom: "Fresh",
+    specs: [
+      { label: "Made", value: "By hand" },
+      { label: "Texture", value: "Rich" },
+      { label: "Packed", value: "Same day" },
+      { label: "Pairs with", value: "Slow evenings" },
+    ],
+    bg: "linear-gradient(135deg, #f8e1e5 0%, #eec3cd 100%)",
+    ink: "#3a1b24",
+    accent: "#8a3a4c",
+    waterColor: "rgba(255, 248, 250, 0.6)",
   },
 ];
 
@@ -89,6 +154,9 @@ export default function Hero() {
   const [paused, setPaused] = useState(false);
   const [auto, setAuto] = useState(true);
   const running = useRef(true);
+  const accentRef = useRef(SLIDES[0].accent);
+
+  accentRef.current = SLIDES[index].accent;
 
   // Move to a slide and stop the timer, because the visitor chose a slide.
   const go = (next: number) => {
@@ -122,11 +190,11 @@ export default function Hero() {
     let frame = 0;
     let alive = true;
 
-    const points = Array.from({ length: 55 }, () => ({
+    const points = Array.from({ length: 40 }, () => ({
       x: Math.random() * 1400,
       y: Math.random() * 900,
       r: Math.random() * 2 + 0.5,
-      v: Math.random() * 0.5 + 0.15,
+      v: Math.random() * 0.4 + 0.12,
     }));
 
     const resize = () => {
@@ -150,7 +218,7 @@ export default function Hero() {
         return;
       }
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = "#c98a12";
+      ctx.fillStyle = accentRef.current;
       points.forEach((p) => {
         p.y -= p.v;
         if (p.y < -5) {
@@ -164,7 +232,7 @@ export default function Hero() {
           p.x += (dx / d) * 2.5;
           p.y += (dy / d) * 2.5;
         }
-        ctx.globalAlpha = 0.5;
+        ctx.globalAlpha = 0.14;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, 7);
         ctx.fill();
@@ -185,10 +253,18 @@ export default function Hero() {
 
   return (
     <header
-      className="hero"
+      className="hero cf-hero"
       ref={stageRef}
       aria-roledescription="carousel"
       aria-label="Bharanii highlights"
+      style={
+        {
+          "--hero-bg": slide.bg,
+          "--hero-ink": slide.ink,
+          "--hero-accent": slide.accent,
+          "--hero-wm": slide.waterColor,
+        } as React.CSSProperties
+      }
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
       onTouchStart={(e) => {
@@ -201,30 +277,68 @@ export default function Hero() {
     >
       <canvas id="cv" ref={canvasRef} />
 
+      <div className="h-wm" aria-hidden="true" key={`wm-${index}`}>
+        {slide.watermark}
+      </div>
+
       <div className="h-wrap">
         <div className="in hero-slide" key={`text-${index}`}>
-          <span className="eyebrow">{slide.eyebrow}</span>
-          <h1 className={`hh ${slide.size}`} aria-label={slide.title}>
-            {slide.title.split("").map((char, i) => (
-              <i key={i} style={{ "--i": i } as React.CSSProperties}>
-                {char}
-              </i>
+          <span className="h-eyebrow">{slide.eyebrow}</span>
+          <h1 className="hh" aria-label={slide.lines.join(" ")}>
+            {slide.lines.map((line, i) => (
+              <span
+                className="hl"
+                key={line}
+                style={{ "--i": i } as React.CSSProperties}
+              >
+                {line}
+              </span>
             ))}
           </h1>
-          <div className="sub">{slide.sub}</div>
+          <div className="h-sub">{slide.sub}</div>
+          <div className="h-tags">
+            {slide.tags.map((tag) => (
+              <span className="h-tag" key={tag}>
+                {tag}
+              </span>
+            ))}
+          </div>
           <p>{slide.text}</p>
-          <Link href={slide.href} className="btn">
-            {slide.cta}
-          </Link>{" "}
-          <Link href={slide.ghostHref} className="btn ghost">
-            {slide.ghost}
-          </Link>
+          <div className="h-cta">
+            <Link href={slide.href} className="btn">
+              {slide.cta} <span aria-hidden="true">→</span>
+            </Link>
+            <Link href={slide.ghostHref} className="btn ghost">
+              {slide.ghost}
+            </Link>
+          </div>
         </div>
 
         <div className="h-art" key={`art-${index}`}>
+          {slide.floats.map((item, i) => (
+            <span className={`h-float f${i}`} aria-hidden="true" key={i}>
+              {item}
+            </span>
+          ))}
           <img src={slide.image} alt={slide.imageAlt} className={slide.fit} />
+          <div className="h-seal" aria-hidden="true">
+            <span>{slide.badgeTop}</span>
+            <i />
+            <span>{slide.badgeBottom}</span>
+          </div>
         </div>
+
+        <aside className="h-specs" key={`specs-${index}`}>
+          {slide.specs.map((spec) => (
+            <div className="h-spec" key={spec.label}>
+              <small>{spec.label}</small>
+              <b>{spec.value}</b>
+            </div>
+          ))}
+        </aside>
       </div>
+
+      <span className="h-hint">Swipe · to change the flavour</span>
 
       <button
         type="button"
@@ -246,10 +360,10 @@ export default function Hero() {
       <div className="h-dots">
         {SLIDES.map((item, i) => (
           <button
-            key={item.title}
+            key={item.watermark}
             type="button"
             className={`h-dot${i === index ? " on" : ""}`}
-            aria-label={`Slide ${i + 1}: ${item.title}`}
+            aria-label={`Slide ${i + 1}: ${item.lines.join(" ")}`}
             aria-current={i === index}
             onClick={() => go(i)}
           />
@@ -257,7 +371,7 @@ export default function Hero() {
       </div>
 
       <span className="sr-only" aria-live="polite">
-        {`Slide ${index + 1} of ${SLIDES.length}: ${slide.title}`}
+        {`Slide ${index + 1} of ${SLIDES.length}: ${slide.lines.join(" ")}`}
       </span>
     </header>
   );
