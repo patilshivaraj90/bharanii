@@ -20,27 +20,28 @@ export default function Stats({
 
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          el.querySelectorAll<HTMLElement>("[data-n]").forEach((node) => {
-            const target = Number(node.dataset.n ?? 0);
-            const start = performance.now();
-            const tick = (now: number) => {
-              const p = Math.min((now - start) / 1600, 1);
-              node.textContent = String(
-                Math.round(target * (1 - Math.pow(1 - p, 3)))
-              );
-              if (p < 1) requestAnimationFrame(tick);
-            };
-            requestAnimationFrame(tick);
-          });
-          observer.disconnect();
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        el.querySelectorAll<HTMLElement>(".rv").forEach((node) =>
+          node.classList.add("show")
+        );
+        el.querySelectorAll<HTMLElement>("[data-n]").forEach((node) => {
+          const target = Number(node.dataset.n ?? 0);
+          const start = performance.now();
+          const tick = (now: number) => {
+            const p = Math.min((now - start) / 1600, 1);
+            node.textContent = String(
+              Math.round(target * (1 - Math.pow(1 - p, 3)))
+            );
+            if (p < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
         });
+        observer.disconnect();
       },
       { threshold: 0.25 }
     );
 
-    el.querySelectorAll(".rv").forEach((child) => observer.observe(child));
+    observer.observe(el);
     return () => observer.disconnect();
   }, [items]);
 
