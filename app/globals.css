@@ -167,10 +167,18 @@ nav.site-nav {
   transition: 0.25s;
 }
 
-.links a:hover,
-.links a.on {
+.links a:hover {
   color: #fffdf8;
   background: #ffffff1f;
+}
+
+.links a.on {
+  color: #fffdf8;
+  background: transparent;
+  text-decoration: underline;
+  text-decoration-color: var(--g1);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 7px;
 }
 
 .nav-account {
