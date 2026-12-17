@@ -105,12 +105,15 @@ export default function Nav() {
         return;
       }
       const wrapRect = wrap.getBoundingClientRect();
-      const elRect = el.getBoundingClientRect();
-      if (!elRect.width) {
+      // Measure the text only, not the padded link box.
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const textRect = range.getBoundingClientRect();
+      if (!textRect.width) {
         setLine(null);
         return;
       }
-      setLine({ left: elRect.left - wrapRect.left, width: elRect.width });
+      setLine({ left: textRect.left - wrapRect.left, width: textRect.width });
     };
     update();
     window.addEventListener("resize", update);
