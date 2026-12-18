@@ -127,8 +127,7 @@ export default function Nav() {
           src="/images/logo.webp"
           alt="Bharanii – Homemade Goodness"
           width={185}
-          height={59}
-          quality={95}
+          height={74}
           priority
         />
       </Link>
