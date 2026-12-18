@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import Hero from "@/components/Hero";
 import Marquee from "@/components/Marquee";
-import ShowcaseStage from "@/components/ShowcaseStage";
 import Reveal from "@/components/Reveal";
 import Stats from "@/components/Stats";
 import ProductCard from "@/components/ProductCard";
@@ -176,14 +175,6 @@ export default async function HomePage() {
           🏡 Made in <b>Hubballi</b>
         </span>
       </div>
-
-      <section style={{ paddingBottom: 26 }}>
-        <span className="eyebrow">Showcase</span>
-        <h2 className="pf" style={{ margin: 0 }}>
-          Pick your <span className="gt">favourite</span>
-        </h2>
-      </section>
-      <ShowcaseStage products={products} />
 
       {bestsellers.length > 0 && (
         <section>
