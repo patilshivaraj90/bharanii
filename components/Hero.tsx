@@ -151,7 +151,6 @@ export default function Hero() {
   const dragRef = useRef({ active: false, startX: 0 });
 
   const [index, setIndex] = useState(0);
-  const [dir, setDir] = useState<"next" | "prev">("next");
   const [dragX, setDragX] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -167,7 +166,6 @@ export default function Hero() {
     if (target === index) return;
     running.current = false;
     setAuto(false);
-    setDir(target === (index + 1) % SLIDES.length ? "next" : "prev");
     setIndex(target);
   };
 
@@ -176,7 +174,6 @@ export default function Hero() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setInterval(() => {
       if (!running.current) return;
-      setDir("next");
       setIndex((current) => (current + 1) % SLIDES.length);
     }, AUTO_MS);
     return () => clearInterval(id);
@@ -264,7 +261,6 @@ export default function Hero() {
       ref={stageRef}
       aria-roledescription="carousel"
       aria-label="Bharanii highlights"
-      data-dir={dir}
       style={
         {
           "--hero-bg": slide.bg,
@@ -304,64 +300,78 @@ export default function Hero() {
         {slide.watermark}
       </div>
 
-      <div
-        className={`h-wrap${dragging ? " dragging" : ""}`}
-        style={{ transform: `translateX(${dragX}px)` }}
-      >
-        <div className="in hero-slide" key={`text-${index}`}>
-          <span className="h-eyebrow">{slide.eyebrow}</span>
-          <h1 className="hh" aria-label={slide.lines.join(" ")}>
-            {slide.lines.map((line, i) => (
-              <span
-                className="hl"
-                key={line}
-                style={{ "--i": i } as React.CSSProperties}
-              >
-                {line}
-              </span>
-            ))}
-          </h1>
-          <div className="h-sub">{slide.sub}</div>
-          <div className="h-tags">
-            {slide.tags.map((tag) => (
-              <span className="h-tag" key={tag}>
-                {tag}
-              </span>
-            ))}
-          </div>
-          <p>{slide.text}</p>
-          <div className="h-cta">
-            <Link href={slide.href} className="btn">
-              {slide.cta} <span aria-hidden="true">→</span>
-            </Link>
-            <Link href={slide.ghostHref} className="btn ghost">
-              {slide.ghost}
-            </Link>
-          </div>
-        </div>
+      <div className="h-viewport">
+        <div
+          className={`h-track${dragging ? " dragging" : ""}`}
+          style={{
+            transform: `translateX(calc(${-index * 100}% + ${dragX}px))`,
+          }}
+        >
+          {SLIDES.map((item, i) => (
+            <div
+              className="h-slide"
+              key={item.watermark}
+              aria-hidden={i !== index}
+            >
+              <div className="h-wrap">
+                <div className="in">
+                  <span className="h-eyebrow">{item.eyebrow}</span>
+                  <h1 className="hh" aria-label={item.lines.join(" ")}>
+                    {item.lines.map((line, k) => (
+                      <span className="hl" key={line}>
+                        {line}
+                      </span>
+                    ))}
+                  </h1>
+                  <div className="h-sub">{item.sub}</div>
+                  <div className="h-tags">
+                    {item.tags.map((tag) => (
+                      <span className="h-tag" key={tag}>
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <p>{item.text}</p>
+                  <div className="h-cta">
+                    <Link href={item.href} className="btn" tabIndex={i === index ? 0 : -1}>
+                      {item.cta} <span aria-hidden="true">→</span>
+                    </Link>
+                    <Link
+                      href={item.ghostHref}
+                      className="btn ghost"
+                      tabIndex={i === index ? 0 : -1}
+                    >
+                      {item.ghost}
+                    </Link>
+                  </div>
+                </div>
 
-        <div className="h-art" key={`art-${index}`}>
-          {slide.floats.map((item, i) => (
-            <span className={`h-float f${i}`} aria-hidden="true" key={i}>
-              {item}
-            </span>
-          ))}
-          <img src={slide.image} alt={slide.imageAlt} className={slide.fit} />
-          <div className="h-seal" aria-hidden="true">
-            <span>{slide.badgeTop}</span>
-            <i />
-            <span>{slide.badgeBottom}</span>
-          </div>
-        </div>
+                <div className="h-art">
+                  {item.floats.map((emoji, k) => (
+                    <span className={`h-float f${k}`} aria-hidden="true" key={k}>
+                      {emoji}
+                    </span>
+                  ))}
+                  <img src={item.image} alt={item.imageAlt} className={item.fit} />
+                  <div className="h-seal" aria-hidden="true">
+                    <span>{item.badgeTop}</span>
+                    <i />
+                    <span>{item.badgeBottom}</span>
+                  </div>
+                </div>
 
-        <aside className="h-specs" key={`specs-${index}`}>
-          {slide.specs.map((spec) => (
-            <div className="h-spec" key={spec.label}>
-              <small>{spec.label}</small>
-              <b>{spec.value}</b>
+                <aside className="h-specs">
+                  {item.specs.map((spec) => (
+                    <div className="h-spec" key={spec.label}>
+                      <small>{spec.label}</small>
+                      <b>{spec.value}</b>
+                    </div>
+                  ))}
+                </aside>
+              </div>
             </div>
           ))}
-        </aside>
+        </div>
       </div>
 
       <span className="h-hint">Swipe · to change the flavour</span>
