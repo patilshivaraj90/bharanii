@@ -128,6 +128,7 @@ export default function Nav() {
           alt="Bharanii – Homemade Goodness"
           width={185}
           height={59}
+          quality={95}
           priority
         />
       </Link>

@@ -9,6 +9,7 @@ export default function Footer() {
         alt="Bharanii – Homemade Goodness"
         width={275}
         height={88}
+        quality={95}
       />
       <div className="fl">
         <Link href="/">Home</Link>
