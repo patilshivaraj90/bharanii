@@ -8,7 +8,7 @@ export default function Footer() {
         src="/images/logo.webp"
         alt="Bharanii – Homemade Goodness"
         width={275}
-        height={110}
+        height={82}
       />
       <div className="fl">
         <Link href="/">Home</Link>
