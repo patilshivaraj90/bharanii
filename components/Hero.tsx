@@ -148,9 +148,12 @@ export default function Hero() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const mouse = useRef({ x: -999, y: -999 });
-  const touchStart = useRef(0);
+  const dragRef = useRef({ active: false, startX: 0 });
 
   const [index, setIndex] = useState(0);
+  const [dir, setDir] = useState<"next" | "prev">("next");
+  const [dragX, setDragX] = useState(0);
+  const [dragging, setDragging] = useState(false);
   const [paused, setPaused] = useState(false);
   const [auto, setAuto] = useState(true);
   const running = useRef(true);
@@ -160,9 +163,12 @@ export default function Hero() {
 
   // Move to a slide and stop the timer, because the visitor chose a slide.
   const go = (next: number) => {
+    const target = ((next % SLIDES.length) + SLIDES.length) % SLIDES.length;
+    if (target === index) return;
     running.current = false;
     setAuto(false);
-    setIndex(((next % SLIDES.length) + SLIDES.length) % SLIDES.length);
+    setDir(target === (index + 1) % SLIDES.length ? "next" : "prev");
+    setIndex(target);
   };
 
   useEffect(() => {
@@ -170,6 +176,7 @@ export default function Hero() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = setInterval(() => {
       if (!running.current) return;
+      setDir("next");
       setIndex((current) => (current + 1) % SLIDES.length);
     }, AUTO_MS);
     return () => clearInterval(id);
@@ -257,6 +264,7 @@ export default function Hero() {
       ref={stageRef}
       aria-roledescription="carousel"
       aria-label="Bharanii highlights"
+      data-dir={dir}
       style={
         {
           "--hero-bg": slide.bg,
@@ -267,12 +275,27 @@ export default function Hero() {
       }
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
-      onTouchStart={(e) => {
-        touchStart.current = e.touches[0].clientX;
+      onPointerDown={(e) => {
+        if ((e.target as HTMLElement).closest("a, button")) return;
+        dragRef.current = { active: true, startX: e.clientX };
+        setDragging(true);
       }}
-      onTouchEnd={(e) => {
-        const dx = e.changedTouches[0].clientX - touchStart.current;
+      onPointerMove={(e) => {
+        if (!dragRef.current.active) return;
+        setDragX(e.clientX - dragRef.current.startX);
+      }}
+      onPointerUp={(e) => {
+        if (!dragRef.current.active) return;
+        const dx = e.clientX - dragRef.current.startX;
+        dragRef.current.active = false;
+        setDragging(false);
+        setDragX(0);
         if (Math.abs(dx) > 50) go(index + (dx < 0 ? 1 : -1));
+      }}
+      onPointerCancel={() => {
+        dragRef.current.active = false;
+        setDragging(false);
+        setDragX(0);
       }}
     >
       <canvas id="cv" ref={canvasRef} />
@@ -281,7 +304,10 @@ export default function Hero() {
         {slide.watermark}
       </div>
 
-      <div className="h-wrap">
+      <div
+        className={`h-wrap${dragging ? " dragging" : ""}`}
+        style={{ transform: `translateX(${dragX}px)` }}
+      >
         <div className="in hero-slide" key={`text-${index}`}>
           <span className="h-eyebrow">{slide.eyebrow}</span>
           <h1 className="hh" aria-label={slide.lines.join(" ")}>

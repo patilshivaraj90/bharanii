@@ -495,8 +495,95 @@ h2 {
   padding-bottom: 92px;
 }
 
+/* Interactive hero slider: content slides in from the travel direction. */
+.cf-hero .h-wrap {
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  cursor: grab;
+}
+.cf-hero .h-wrap.dragging {
+  transition: none;
+  cursor: grabbing;
+}
+
 .hero-slide {
-  animation: hIn 0.55s ease both;
+  animation: hSlideNext 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.cf-hero[data-dir="prev"] .hero-slide {
+  animation-name: hSlidePrev;
+}
+
+.cf-hero .h-art {
+  animation: hSlideNext 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.cf-hero[data-dir="prev"] .h-art {
+  animation-name: hSlidePrev;
+}
+
+.cf-hero .h-specs {
+  animation: hSlideNext 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.cf-hero[data-dir="prev"] .h-specs {
+  animation-name: hSlidePrev;
+}
+
+.cf-hero .h-wm {
+  animation: cfWmNext 0.7s ease both;
+}
+.cf-hero[data-dir="prev"] .h-wm {
+  animation-name: cfWmPrev;
+}
+
+@keyframes hSlideNext {
+  from {
+    opacity: 0;
+    transform: translateX(64px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hSlidePrev {
+  from {
+    opacity: 0;
+    transform: translateX(-64px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cfWmNext {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) translateX(48px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@keyframes cfWmPrev {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) translateX(-48px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-hero .h-wrap {
+    transition: none;
+  }
+  .cf-hero .h-wrap.dragging {
+    transform: none !important;
+  }
 }
 
 @keyframes hIn {
