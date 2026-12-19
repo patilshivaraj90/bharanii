@@ -14,7 +14,7 @@ export default function LoginPage() {
         Log <span className="gt">in</span>
       </h2>
       <p className="lead">
-        Sign in to track orders and check out faster.
+        Log in with a WhatsApp OTP or with your password.
       </p>
       <div style={{ maxWidth: 460, margin: "0 auto" }}>
         <AuthForm mode="login" />

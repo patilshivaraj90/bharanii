@@ -211,38 +211,97 @@ export type StoredUser = {
   _id: string;
   name: string;
   email: string;
+  phone: string;
   passwordHash: string;
   createdAt?: string;
 };
 
+function toStoredUser(doc: Record<string, unknown>): StoredUser {
+  const created = doc.createdAt;
+  return {
+    _id: String(doc._id ?? ""),
+    name: typeof doc.name === "string" ? doc.name : "",
+    email: typeof doc.email === "string" ? doc.email : "",
+    phone: typeof doc.phone === "string" ? doc.phone : "",
+    passwordHash: typeof doc.passwordHash === "string" ? doc.passwordHash : "",
+    createdAt: created
+      ? new Date(created as string | Date).toISOString()
+      : undefined,
+  };
+}
+
+// Locally changed passwords are kept in memory, so they work even when the
+// project folder is read-only (Vercel).
+function withPasswordOverride(user: StoredUser | null): StoredUser | null {
+  if (!user) return null;
+  const list = memList("user-passwords") as { id: string; hash: string }[];
+  const found = list.find((entry) => entry.id === user._id);
+  return found ? { ...user, passwordHash: found.hash } : user;
+}
+
+function isObjectId(value: string): boolean {
+  return /^[0-9a-f]{24}$/i.test(value);
+}
+
 export async function getUserByEmail(email: string): Promise<StoredUser | null> {
   const normalized = email.trim().toLowerCase();
+  if (!normalized) return null;
   if (hasDatabase()) {
     try {
       await connectDB();
-      const doc = (await UserModel.findOne({ email: normalized }).lean()) as any;
-      if (!doc) return null;
-      return {
-        _id: String(doc._id),
-        name: String(doc.name),
-        email: String(doc.email),
-        passwordHash: String(doc.passwordHash),
-        createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : undefined,
-      };
+      const doc = await UserModel.findOne({ email: normalized }).lean();
+      if (doc) return toStoredUser(doc as unknown as Record<string, unknown>);
     } catch (error) {
       console.warn("MongoDB user read failed, using local user data:", error);
     }
   }
   const users = await readJson<StoredUser>("users.json");
-  return users.find((user) => user.email === normalized) ?? null;
+  const found = users.find((user) => user.email === normalized) ?? null;
+  return withPasswordOverride(found);
+}
+
+export async function getUserByPhone(phone: string): Promise<StoredUser | null> {
+  const normalized = phone.trim();
+  if (!normalized) return null;
+  if (hasDatabase()) {
+    try {
+      await connectDB();
+      const doc = await UserModel.findOne({ phone: normalized }).lean();
+      if (doc) return toStoredUser(doc as unknown as Record<string, unknown>);
+    } catch (error) {
+      console.warn("MongoDB user read failed, using local user data:", error);
+    }
+  }
+  const local = await readJson<StoredUser>("users.json");
+  const found = local.find((user) => user.phone === normalized) ?? null;
+  return withPasswordOverride(found);
+}
+
+export async function getUserById(id: string): Promise<StoredUser | null> {
+  if (!id) return null;
+  if (hasDatabase() && isObjectId(id)) {
+    try {
+      await connectDB();
+      const doc = await UserModel.findById(id).lean();
+      if (doc) return toStoredUser(doc as unknown as Record<string, unknown>);
+    } catch (error) {
+      console.warn("MongoDB user read failed, using local user data:", error);
+    }
+  }
+  const users = await readJson<StoredUser>("users.json");
+  const found = users.find((user) => user._id === id) ?? null;
+  return withPasswordOverride(found);
 }
 
 export async function createUser(input: {
   name: string;
-  email: string;
-  passwordHash: string;
+  email?: string;
+  phone?: string;
+  passwordHash?: string;
 }): Promise<StoredUser> {
-  const normalized = input.email.trim().toLowerCase();
+  const normalizedEmail = (input.email ?? "").trim().toLowerCase();
+  const normalizedPhone = (input.phone ?? "").trim();
+  const passwordHash = input.passwordHash ?? "";
 
   // Try MongoDB first if it is reachable.
   if (hasDatabase()) {
@@ -250,16 +309,11 @@ export async function createUser(input: {
       await connectDB();
       const doc = await UserModel.create({
         name: input.name.trim(),
-        email: normalized,
-        passwordHash: input.passwordHash,
+        email: normalizedEmail || undefined,
+        phone: normalizedPhone || undefined,
+        passwordHash,
       });
-      return {
-        _id: String(doc._id),
-        name: String(doc.name),
-        email: String(doc.email),
-        passwordHash: String(doc.passwordHash),
-        createdAt: doc.createdAt ? new Date(doc.createdAt).toISOString() : undefined,
-      };
+      return toStoredUser(doc.toObject() as unknown as Record<string, unknown>);
     } catch (error) {
       console.warn("MongoDB user write failed, using local user data:", error);
       // fall through to local JSON fallback
@@ -270,10 +324,45 @@ export async function createUser(input: {
   const entry: StoredUser = {
     _id: `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
     name: input.name.trim(),
-    email: normalized,
-    passwordHash: input.passwordHash,
+    email: normalizedEmail,
+    phone: normalizedPhone,
+    passwordHash,
     createdAt: new Date().toISOString(),
   };
   await appendJson("users.json", entry);
   return entry;
+}
+
+export async function updateUserPassword(
+  id: string,
+  passwordHash: string
+): Promise<boolean> {
+  if (!id) return false;
+  if (hasDatabase() && isObjectId(id)) {
+    try {
+      await connectDB();
+      const doc = await UserModel.findByIdAndUpdate(id, { passwordHash });
+      if (doc) return true;
+    } catch (error) {
+      console.warn("MongoDB user update failed, using local user data:", error);
+    }
+  }
+  const users = await readJson<StoredUser>("users.json");
+  const index = users.findIndex((user) => user._id === id);
+  if (index === -1) return false;
+  users[index] = { ...users[index], passwordHash };
+  try {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    await fs.writeFile(
+      path.join(DATA_DIR, "users.json"),
+      JSON.stringify(users, null, 2)
+    );
+    mem["users.json"] = [];
+  } catch {
+    const list = memList("user-passwords") as { id: string; hash: string }[];
+    const existing = list.find((entry) => entry.id === id);
+    if (existing) existing.hash = passwordHash;
+    else list.push({ id, hash: passwordHash });
+  }
+  return true;
 }

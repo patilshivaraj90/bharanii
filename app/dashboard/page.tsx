@@ -33,7 +33,7 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  const firstName = (user.name || user.email).split(" ")[0];
+  const firstName = (user.name || user.email || user.phone).split(" ")[0];
   const orders = await getUserOrders(user.id);
 
   return (

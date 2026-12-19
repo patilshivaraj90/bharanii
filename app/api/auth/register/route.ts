@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { createUser, getUserByEmail } from "@/lib/db";
+import { createUser, getUserByEmail, getUserByPhone } from "@/lib/db";
 import { createSessionToken, hashPassword } from "@/lib/auth";
+import { normalizePhone } from "@/lib/phone";
 
 function clean(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
@@ -11,7 +12,10 @@ function fieldError(field: string, message: string) {
 }
 
 export async function GET() {
-  return NextResponse.json({ message: "Use POST to create an account" }, { status: 405 });
+  return NextResponse.json(
+    { message: "Use POST to create an account" },
+    { status: 405 }
+  );
 }
 
 export async function POST(request: Request) {
@@ -22,14 +26,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
-  const name = clean((body as Record<string, unknown>)?.name);
-  const email = clean((body as Record<string, unknown>)?.email);
-  const password = clean((body as Record<string, unknown>)?.password);
+  const payload = (body ?? {}) as Record<string, unknown>;
+  const name = clean(payload.name);
+  const phone = normalizePhone(payload.phone);
+  const email = clean(payload.email).toLowerCase();
+  const password = clean(payload.password);
 
   if (name.length < 2) {
     return fieldError("name", "Name needs at least 2 characters");
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (!phone) {
+    return fieldError("phone", "Enter a valid 10-digit mobile number");
+  }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return fieldError("email", "Enter a valid email");
   }
   if (password.length < 8) {
@@ -37,22 +46,27 @@ export async function POST(request: Request) {
   }
 
   try {
-    const existing = await getUserByEmail(email);
-    if (existing) {
+    if (await getUserByPhone(phone)) {
+      return fieldError(
+        "phone",
+        "An account with this mobile number already exists"
+      );
+    }
+    if (email && (await getUserByEmail(email))) {
       return fieldError("email", "An account with this email already exists");
     }
 
     const passwordHash = await hashPassword(password);
-    const user = await createUser({ name, email, passwordHash });
-    const token = createSessionToken({
+    const user = await createUser({ name, phone, email, passwordHash });
+    const session = {
       id: user._id,
       name: user.name,
       email: user.email,
-    });
+      phone: user.phone,
+    };
+    const token = createSessionToken(session);
 
-    const response = NextResponse.json({
-      user: { id: user._id, name: user.name, email: user.email },
-    });
+    const response = NextResponse.json({ user: session });
     response.cookies.set("bharanii_session", token, {
       httpOnly: true,
       sameSite: "lax",

@@ -3,6 +3,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { readSessionToken } from "@/lib/auth";
+import { getUserById } from "@/lib/db";
+import { formatPhone } from "@/lib/phone";
+import SetPasswordForm from "@/components/SetPasswordForm";
 
 export const metadata: Metadata = {
   title: "Profile",
@@ -18,6 +21,9 @@ export default async function ProfilePage() {
     redirect("/login");
   }
 
+  const stored = await getUserById(user.id);
+  const hasPassword = Boolean(stored?.passwordHash);
+
   return (
     <section>
       <span className="eyebrow">My account</span>
@@ -29,7 +35,8 @@ export default async function ProfilePage() {
         <div className="dash-card">
           <span className="eyebrow">Profile</span>
           <p className="dash-name">{user.name}</p>
-          <p className="note">{user.email}</p>
+          {user.phone && <p className="note">{formatPhone(user.phone)}</p>}
+          {user.email && <p className="note">{user.email}</p>}
         </div>
         <div className="dash-card">
           <span className="eyebrow">Account</span>
@@ -45,6 +52,19 @@ export default async function ProfilePage() {
             </Link>
           </div>
         </div>
+      </div>
+
+      <div className="dash-card" style={{ marginTop: 24 }}>
+        <span className="eyebrow">Password</span>
+        <p className="dash-name">
+          {hasPassword ? "Change your password" : "Set a password"}
+        </p>
+        <p className="note" style={{ marginBottom: 14 }}>
+          {hasPassword
+            ? "Use your mobile number or email and this password to log in."
+            : "You log in with WhatsApp OTP now. Set a password to log in with your mobile number and password too."}
+        </p>
+        <SetPasswordForm hasPassword={hasPassword} />
       </div>
     </section>
   );

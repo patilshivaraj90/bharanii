@@ -3100,6 +3100,72 @@ footer img {
   text-decoration: underline;
 }
 
+.auth-switch:disabled {
+  color: var(--mut);
+  cursor: default;
+  text-decoration: none;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+}
+
+.auth-tab {
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mut);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.auth-tab.on {
+  background: var(--gold);
+  color: #1a1204;
+}
+
+.auth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.auth-info {
+  color: var(--mut);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.auth-info b {
+  color: var(--ink);
+}
+
+.auth-hint {
+  color: var(--mut);
+  font-size: 0.82rem;
+  margin: 0;
+}
+
+.auth-dev {
+  color: var(--g3);
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin: 0;
+}
+
 /* Order history (dashboard) and admin orders */
 .orders {
   display: flex;

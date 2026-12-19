@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
-import { getUserByEmail } from "@/lib/db";
+import { getUserByEmail, getUserByPhone } from "@/lib/db";
 import { createSessionToken, verifyPassword } from "@/lib/auth";
+import { normalizePhone } from "@/lib/phone";
 
-function fieldError(field: string, message: string) {
-  return NextResponse.json({ message, field }, { status: 400 });
+function fieldError(field: string, message: string, status = 400) {
+  return NextResponse.json({ message, field }, { status });
 }
 
 function clean(value: unknown): string {
@@ -22,39 +23,65 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
-  const email = clean((body as Record<string, unknown>)?.email);
-  const password = clean((body as Record<string, unknown>)?.password);
+  const payload = (body ?? {}) as Record<string, unknown>;
+  // Accept "identifier" (mobile number or email), "email" or "phone".
+  const identifier =
+    clean(payload.identifier) || clean(payload.email) || clean(payload.phone);
+  const password = clean(payload.password);
 
-  if (!email) return fieldError("email", "Email is required");
+  if (!identifier) {
+    return fieldError("identifier", "Enter your mobile number or email");
+  }
   if (!password) return fieldError("password", "Password is required");
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-    return fieldError("email", "Enter a valid email");
+
+  const isEmail = identifier.includes("@");
+  if (isEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)) {
+    return fieldError("identifier", "Enter a valid mobile number or email");
+  }
 
   try {
-    const user = await getUserByEmail(email);
+    let user = null;
+    if (isEmail) {
+      user = await getUserByEmail(identifier);
+    } else {
+      const phone = normalizePhone(identifier);
+      if (!phone) {
+        return fieldError("identifier", "Enter a valid mobile number or email");
+      }
+      user = await getUserByPhone(phone);
+    }
+
     if (!user) {
-      return NextResponse.json(
-        { message: "Wrong email or password", field: "email" },
-        { status: 401 }
+      return fieldError(
+        "identifier",
+        isEmail ? "Wrong email or password" : "Wrong mobile number or password",
+        401
+      );
+    }
+
+    if (!user.passwordHash) {
+      return fieldError(
+        "password",
+        "No password is set for this account. Log in with WhatsApp OTP.",
+        401
       );
     }
 
     const ok = await verifyPassword(password, user.passwordHash);
     if (!ok) {
-      return NextResponse.json(
-        { message: "Wrong email or password", field: "password" },
-        { status: 401 }
-      );
+      return fieldError("password", "Wrong password", 401);
     }
 
-    const token = createSessionToken({
+    const session = {
       id: user._id,
       name: user.name,
       email: user.email,
-    });
+      phone: user.phone,
+    };
+    const token = createSessionToken(session);
 
     const response = NextResponse.json({
-      user: { id: user._id, name: user.name, email: user.email },
+      user: session,
     });
     response.cookies.set("bharanii_session", token, {
       httpOnly: true,

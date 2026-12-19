@@ -14,7 +14,7 @@ export default function RegisterPage() {
         Create an <span className="gt">account</span>
       </h2>
       <p className="lead">
-        Save your details for faster checkout next time.
+        Create your account with a mobile number and a password.
       </p>
       <div style={{ maxWidth: 460, margin: "0 auto" }}>
         <AuthForm mode="register" />

@@ -17,9 +17,11 @@ export default function Nav() {
   const pathname = usePathname();
   const { count, openDrawer } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [user, setUser] = useState<{ name?: string; email?: string } | null>(
-    null,
-  );
+  const [user, setUser] = useState<{
+    name?: string;
+    email?: string;
+    phone?: string;
+  } | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [line, setLine] = useState<{ left: number; width: number } | null>(
@@ -212,12 +214,12 @@ export default function Nav() {
               <button
                 type="button"
                 className={`nav-user${accountOpen ? " open" : ""}`}
-                title={user.email ?? ""}
+                title={user.email || (user.phone ? `+${user.phone}` : "")}
                 aria-haspopup="menu"
                 aria-expanded={accountOpen}
                 onClick={() => setAccountOpen((open) => !open)}
               >
-                Hi, {(user.name || user.email || "there").split(" ")[0]}
+                Hi, {(user.name || user.email || user.phone || "there").split(" ")[0]}
                 <span className="nav-caret" aria-hidden="true">
                   ▾
                 </span>
@@ -226,7 +228,8 @@ export default function Nav() {
                 <div className="nav-drop" role="menu">
                   <div className="nav-drop-head">
                     <strong>{user.name}</strong>
-                    <small>{user.email}</small>
+                    {user.email && <small>{user.email}</small>}
+                    {user.phone && <small>+{user.phone}</small>}
                   </div>
                   <Link
                     href="/dashboard"

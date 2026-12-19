@@ -11,6 +11,7 @@ export type SessionUser = {
   id: string;
   name: string;
   email: string;
+  phone: string;
 };
 
 export async function hashPassword(password: string): Promise<string> {
@@ -51,6 +52,7 @@ export function createSessionToken(user: SessionUser): string {
     id: user.id,
     name: user.name,
     email: user.email,
+    phone: user.phone,
     exp: Date.now() + SESSION_MAX_AGE_MS,
   };
   const data = toBase64Url(Buffer.from(JSON.stringify(payload)));
@@ -74,12 +76,18 @@ export function readSessionToken(token: string): SessionUser | null {
   try {
     const payload = JSON.parse(fromBase64Url(data).toString("utf8")) as {
       id: string;
-      name: string;
-      email: string;
+      name?: string;
+      email?: string;
+      phone?: string;
       exp: number;
     };
-    if (!payload.id || !payload.email || payload.exp < Date.now()) return null;
-    return { id: payload.id, name: payload.name, email: payload.email };
+    if (!payload.id || payload.exp < Date.now()) return null;
+    return {
+      id: payload.id,
+      name: payload.name ?? "",
+      email: payload.email ?? "",
+      phone: payload.phone ?? "",
+    };
   } catch {
     return null;
   }
