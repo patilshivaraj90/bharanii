@@ -8,7 +8,7 @@ import {
   OTP_TTL_MS,
   recordSend,
 } from "@/lib/otp";
-import { sendWhatsAppText, whatsappConfigured } from "@/lib/whatsapp";
+import { sendWhatsAppOtp, whatsappConfigured } from "@/lib/whatsapp";
 
 function clean(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
@@ -39,14 +39,13 @@ export async function POST(request: Request) {
   try {
     const existing = await getUserByPhone(phone);
     const code = generateOtp();
-    const { token, expiresAt } = createOtpToken(phone, code);
-    const message = `Your Bharanii verification code is ${code}. It is valid for 5 minutes. Do not share this code.`;
+    const { token } = createOtpToken(phone, code);
 
     const isProduction = process.env.NODE_ENV === "production";
     let devCode: string | undefined;
 
     if (whatsappConfigured()) {
-      const sent = await sendWhatsAppText(phone, message);
+      const sent = await sendWhatsAppOtp(phone, code);
       if (!sent.ok) {
         return NextResponse.json({ error: sent.error }, { status: 502 });
       }
